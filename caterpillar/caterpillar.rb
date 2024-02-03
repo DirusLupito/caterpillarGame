@@ -11,6 +11,7 @@ class Caterpillar < Gosu::Window
   ENEMY_FREQUENCY = 0.05
   LEAF_FREQUENCY = 0.02
   MAX_ENEMIES = 100
+  NUM_LEAVES_FOR_COCOON = 10
 
 
   def initialize
@@ -18,15 +19,16 @@ class Caterpillar < Gosu::Window
     self.caption = 'Caterpillar'
     @background_image = Gosu::Image.new(File.expand_path('./images/start_screen.png'))
     @scene = :start
-
-
   end
+
   def update
     case @scene
     when :game
       update_game
     when :end
       update_end
+    when :cocoon
+      update_cocoon
     end
   end
 
@@ -67,7 +69,8 @@ class Caterpillar < Gosu::Window
       end
     end
 
-    initialize_end(:count_reached) if @enemies_appeared > MAX_ENEMIES
+    initialize_cocoon_phase() if @leaves_collected >= NUM_LEAVES_FOR_COCOON
+
     @enemies.each do |enemy|
       distance = Gosu.distance(enemy.x, enemy.y, @player.x, @player.y)
       initialize_end(:hit_by_enemy) if distance < @player.radius + enemy.radius
@@ -94,15 +97,24 @@ class Caterpillar < Gosu::Window
       end
     end
   end
+
   def draw
     case @scene
     when :start
       draw_start
+    when :cocoon_start
+      draw_cocoon_start
+    when :cocoon
+      draw_cocoon
     when :game
       draw_game
     when :end
       draw_end
     end
+  end
+
+  def draw_cocoon_start
+    @background_image.draw(0,0,0)
   end
 
   def draw_start
@@ -144,6 +156,10 @@ class Caterpillar < Gosu::Window
     case @scene
     when :start
       button_down_start(id)
+    when :cocoon_start
+      button_down_cocoon_start(id)
+    when :cocoon
+      button_down_cocoon(id)
     when :game
       button_down_game(id)
     when :end
@@ -152,6 +168,14 @@ class Caterpillar < Gosu::Window
   end
 
   def button_down_start(id)
+    initialize_game
+  end
+
+  def button_down_cocoon(id)
+    initialize_game
+  end
+
+  def button_down_cocoon_start(id)
     initialize_game
   end
 
@@ -182,16 +206,16 @@ class Caterpillar < Gosu::Window
     @leaf_counter_message = "Leaves eaten: #{@leaves_collected}"
   end
 
+  def initialize_cocoon_phase
+    @background_image = Gosu::Image.new(File.expand_path('./images/enough_leaves_screen.png'))
+    @scene = :cocoon_start
+  end
+
   def initialize_end(fate)
     case fate
-    when :count_reached
-      @message = "You destroyed #{@enemies_destroyed} enemies!"
-      #@message2 = "There were a total of #{MAX_ENEMIES}"
-      @message2 = "and #{MAX_ENEMIES - @enemies_destroyed} reached the base!"
     when :hit_by_enemy
       @message = "You were struck"
-      @message2 = "Before you were destroyed, "
-      @message2 += "you ate #{@leaves_collected} leaves!"
+      @message2 = "Before you were destroyed, you ate #{@leaves_collected} leaves!"
     when :off_top
       @message = "You got too close to the bird nest!"
       @message2 = "Before you were destroyed, "
@@ -209,7 +233,6 @@ class Caterpillar < Gosu::Window
     @scene = :end
   end
 end
-
 
 window = Caterpillar.new
 window.show
