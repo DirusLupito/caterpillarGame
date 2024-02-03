@@ -18,6 +18,8 @@ class Caterpillar < Gosu::Window
     self.caption = 'Caterpillar'
     @background_image = Gosu::Image.new(File.expand_path('./images/start_screen.png'))
     @background_image_game = Gosu::Image.new(File.expand_path('./images/bark.jpg'))
+    @song = Gosu::Song.new(File.expand_path('./sounds/song.mp3'))
+    @song.play(true)
     @scene = :start
   end
 
