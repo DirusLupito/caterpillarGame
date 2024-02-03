@@ -2,7 +2,6 @@ require 'gosu'
 require_relative 'player'
 require_relative 'enemy'
 require_relative 'leaf'
-require_relative 'explosion'
 require_relative 'credit'
 require_relative 'butterfly'
 
@@ -11,7 +10,7 @@ class Caterpillar < Gosu::Window
   HEIGHT = 600
   ENEMY_FREQUENCY = 0.04
   LEAF_FREQUENCY = 0.02
-  NUM_LEAVES_FOR_COCOON = 1
+  NUM_LEAVES_FOR_COCOON = 10
   DICTIONARY = ["Arclite", "Beta", "Car", "Dangerous", "Egg", "Frog", "Gorilla", "Horse", "Igloo", "Jelly", "Kangaroo", "Lemon", "Mango", "Nest", "Octopus", "Penguin", "Quail", "Rabbit", "Snake", "Tiger", "Umbrella", "Vulture", "Walrus", "Xylophone", "Yak", "Zebra"]
   ASCII_OFFSET_TO_GOSU_KEYPRESS = 93
 
@@ -22,8 +21,8 @@ class Caterpillar < Gosu::Window
     @background_image = Gosu::Image.new(File.expand_path('./images/start_screen.png'))
     @background_image_game = Gosu::Image.new(File.expand_path('./images/bark.jpg'))
     @background_image_cocoon = Gosu::Image.new(File.expand_path('./images/cocoon_screen.png'))
-    #@song = Gosu::Song.new(File.expand_path('./sounds/song.mp3'))
-    #@song.play(true)
+    @song = Gosu::Song.new(File.expand_path('./sounds/song.mp3'))
+    @song.play(true)
     @scene = :start
   end
 
@@ -63,9 +62,7 @@ class Caterpillar < Gosu::Window
     end
     @leaves.dup.each do |leaf|
     end
-    @explosions.dup.each do |explosion|
-      @explosions.delete(explosion)  if explosion.finished
-    end
+
     @enemies.dup.each do |enemy|
       if enemy.y > HEIGHT + enemy.radius
         @enemies.delete(enemy)
@@ -164,10 +161,6 @@ class Caterpillar < Gosu::Window
     @leaves.each do |leaf|
       leaf.draw
     end
-
-    @explosions.each do |explosion|
-      explosion.draw
-    end
     @leaf_counter_message = "Leaves eaten: #{@leaves_collected}"
     @leaf_counter_font.draw(@leaf_counter_message, 10, 10, 1, 1, 1, Gosu::Color::FUCHSIA)
     @typed_word_font.draw(@string_to_be_typed, 10, 40, 1, 1, 1, Gosu::Color::FUCHSIA)
@@ -178,18 +171,17 @@ class Caterpillar < Gosu::Window
     @butterfly.move
     initialize_end(:off_top) if @butterfly.y < -@butterfly.radius
   end
-  
+
   def initialize_butterfly
     @scene = :butterfly
     @butterfly = Butterfly.new(self)
   end
-  
+
   def draw_butterfly
-    $stdout.write 'eeee'
     @background_image_game.draw(0,0,0)
     @butterfly.draw
   end
-  
+
   def button_down_butterfly(id)
 
   end
@@ -239,7 +231,6 @@ class Caterpillar < Gosu::Window
     @leaves = []
     @leaves_collected = 0
     @bullets = []
-    @explosions = []
     @enemies_appeared = 0
     @enemies_destroyed = 0
     @leaf_counter_font = Gosu::Font.new(28)
@@ -262,8 +253,7 @@ class Caterpillar < Gosu::Window
       @message2 = "Before you were destroyed, you ate #{@leaves_collected} leaves!"
     when :off_top
       @message = "You got too close to the bird nest!"
-      @message2 = "Before you were destroyed, "
-      @message2 += "you took out #{@enemies_destroyed} enemies!"
+      @message2 = "Before you were destroyed, you ate #{@leaves_collected} leaves!"
     end
     @bottom_message = "Press P to play again or Q to quit."
     @message_font = Gosu::Font.new(28)
