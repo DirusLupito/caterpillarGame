@@ -7,7 +7,7 @@ class Enemy
     @radius = 20
     @x = rand(window.width - 2 * @radius) + @radius
     @y = 0
-    @image = Gosu::Image.new(File.expand_path('./images/start_screen.png'))
+    @image = Gosu::Image.new(File.expand_path('./images/enemy.png'))
   end
 
   def move

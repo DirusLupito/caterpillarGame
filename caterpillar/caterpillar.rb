@@ -1,6 +1,7 @@
 require 'gosu'
 require_relative 'player'
 require_relative 'enemy'
+require_relative 'leaf'
 require_relative 'explosion'
 require_relative 'credit'
 
@@ -8,6 +9,7 @@ class Caterpillar < Gosu::Window
   WIDTH = 800
   HEIGHT = 600
   ENEMY_FREQUENCY = 0.05
+  LEAF_FREQUENCY = 0.02
   MAX_ENEMIES = 100
 
 
@@ -36,12 +38,20 @@ class Caterpillar < Gosu::Window
     @enemies.each do |enemy|
       enemy.move
     end
+    @leaves.each do |leaf|
+      leaf.move
+    end
     if rand < ENEMY_FREQUENCY
       @enemies.push(Enemy.new(self))
       @enemies_appeared += 1
     end
+    if rand < LEAF_FREQUENCY
+      @leaves.push(Leaf.new(self))
+    end
 
     @enemies.dup.each do |enemy|
+    end
+    @leaves.dup.each do |leaf|
     end
     @explosions.dup.each do |explosion|
       @explosions.delete(explosion)  if explosion.finished
@@ -51,11 +61,23 @@ class Caterpillar < Gosu::Window
         @enemies.delete(enemy)
       end
     end
+    @leaves.dup.each do |leaf|
+      if leaf.y > HEIGHT + leaf.radius
+        @leaves.delete(leaf)
+      end
+    end
 
     initialize_end(:count_reached) if @enemies_appeared > MAX_ENEMIES
     @enemies.each do |enemy|
       distance = Gosu.distance(enemy.x, enemy.y, @player.x, @player.y)
       initialize_end(:hit_by_enemy) if distance < @player.radius + enemy.radius
+    end
+    @leaves.each do |leaf|
+      distance = Gosu.distance(leaf.x, leaf.y, @player.x, @player.y)
+      if distance < @player.radius + leaf.radius
+        @leaves.delete(leaf)
+        @leaves_collected += 1
+      end
     end
     initialize_end(:off_top) if @player.y < -@player.radius
   end
@@ -105,10 +127,15 @@ class Caterpillar < Gosu::Window
     @enemies.each do |enemy|
       enemy.draw
     end
+    @leaves.each do |leaf|
+      leaf.draw
+    end
 
     @explosions.each do |explosion|
       explosion.draw
     end
+    @leaf_counter_message = "Leaves eaten: #{@leaves_collected}"
+    @leaf_counter_font.draw(@leaf_counter_message, 10, 10, 1, 1, 1, Gosu::Color::FUCHSIA)
   end
 
 
@@ -145,10 +172,14 @@ class Caterpillar < Gosu::Window
     @scene = :game
     @player = Player.new(self)
     @enemies = []
+    @leaves = []
+    @leaves_collected = 0
     @bullets = []
     @explosions = []
     @enemies_appeared = 0
     @enemies_destroyed = 0
+    @leaf_counter_font = Gosu::Font.new(28)
+    @leaf_counter_message = "Leaves eaten: #{@leaves_collected}"
   end
 
   def initialize_end(fate)
@@ -160,7 +191,7 @@ class Caterpillar < Gosu::Window
     when :hit_by_enemy
       @message = "You were struck"
       @message2 = "Before you were destroyed, "
-      @message2 += "you took out #{@enemies_destroyed} enemies!"
+      @message2 += "you ate #{@leaves_collected} leaves!"
     when :off_top
       @message = "You got too close to the bird nest!"
       @message2 = "Before you were destroyed, "
