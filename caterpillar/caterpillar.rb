@@ -14,7 +14,7 @@ class Caterpillar < Gosu::Window
   def initialize
     super(WIDTH, HEIGHT)
     self.caption = 'Caterpillar'
-    @background_image = Gosu::Image.new(File.expand_path('./caterpillar/start_screen.png'))
+    @background_image = Gosu::Image.new(File.expand_path('./images/start_screen.png'))
     @scene = :start
 
 

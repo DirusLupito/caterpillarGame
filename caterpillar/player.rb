@@ -10,7 +10,7 @@ def initialize(window)
     @x = 200
     @y = 200
     @angle = 0
-    @image = Gosu::Image.new(File.expand_path('./caterpillar/ship.png'))
+    @image = Gosu::Image.new(File.expand_path('./images/ship.png'))
     @velocity_x = 0
     @velocity_y = 0
     @radius = 20

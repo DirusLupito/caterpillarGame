@@ -6,7 +6,7 @@ class Explosion
     @x = x
     @y = y
     @radius = 30
-    @images = Gosu::Image.load_tiles(File.expand_path('./caterpillar/explosions.png'), 60, 60)
+    @images = Gosu::Image.load_tiles(File.expand_path('./images/explosions.png'), 60, 60)
     @image_index = 0
     @finished = false
   end
