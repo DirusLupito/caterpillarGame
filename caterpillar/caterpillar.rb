@@ -10,7 +10,7 @@ class Caterpillar < Gosu::Window
   HEIGHT = 600
   ENEMY_FREQUENCY = 0.04
   LEAF_FREQUENCY = 0.02
-  NUM_LEAVES_FOR_COCOON = 10
+  NUM_LEAVES_FOR_COCOON = 1
   DICTIONARY = ["Arclite", "Beta", "Car", "Dangerous", "Egg", "Frog", "Gorilla", "Horse", "Igloo", "Jelly", "Kangaroo", "Lemon", "Mango", "Nest", "Octopus", "Penguin", "Quail", "Rabbit", "Snake", "Tiger", "Umbrella", "Vulture", "Walrus", "Xylophone", "Yak", "Zebra"]
   ASCII_OFFSET_TO_GOSU_KEYPRESS = 93
 
@@ -51,7 +51,7 @@ class Caterpillar < Gosu::Window
       leaf.move
     end
     if rand < ENEMY_FREQUENCY
-      @enemies.push(Enemy.new(self))
+      @enemies.push(Enemy.new(self, File.expand_path('./images/enemy.png')))
       @enemies_appeared += 1
     end
     if rand < LEAF_FREQUENCY
