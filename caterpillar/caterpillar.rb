@@ -11,6 +11,8 @@ class Caterpillar < Gosu::Window
   ENEMY_FREQUENCY = 0.04
   LEAF_FREQUENCY = 0.02
   NUM_LEAVES_FOR_COCOON = 10
+  DICTIONARY = ["Arclite", "Beta", "Car", "Dangerous", "Egg", "Frog", "Gorilla", "Horse", "Igloo", "Jelly", "Kangaroo", "Lemon", "Mango", "Nest", "Octopus", "Penguin", "Quail", "Rabbit", "Snake", "Tiger", "Umbrella", "Vulture", "Walrus", "Xylophone", "Yak", "Zebra"]
+  ASCII_OFFSET_TO_GOSU_KEYPRESS = 93
 
 
   def initialize
@@ -84,10 +86,19 @@ class Caterpillar < Gosu::Window
         @leaves_collected += 1
       end
     end
+
+    @required_character = DICTIONARY[@dictionary_index].downcase[@num_letters_correctly_typed]
+    if button_down?(@required_character.ord - ASCII_OFFSET_TO_GOSU_KEYPRESS)
+      @num_letters_correctly_typed += 1
+      if @num_letters_correctly_typed == DICTIONARY[@dictionary_index].length
+        @num_letters_correctly_typed = 0
+        @dictionary_index = rand(DICTIONARY.length)
+      end
+      @string_to_be_typed = "Type this word: " + DICTIONARY[@dictionary_index].slice(@num_letters_correctly_typed..-1)
+    end
+
     initialize_end(:off_top) if @player.y < -@player.radius
   end
-
-
 
   def update_end
     @credits.each do |credit|
@@ -151,6 +162,7 @@ class Caterpillar < Gosu::Window
     end
     @leaf_counter_message = "Leaves eaten: #{@leaves_collected}"
     @leaf_counter_font.draw(@leaf_counter_message, 10, 10, 1, 1, 1, Gosu::Color::FUCHSIA)
+    @typed_word_font.draw(@string_to_be_typed, 10, 40, 1, 1, 1, Gosu::Color::FUCHSIA)
   end
 
 
@@ -206,7 +218,11 @@ class Caterpillar < Gosu::Window
     @enemies_appeared = 0
     @enemies_destroyed = 0
     @leaf_counter_font = Gosu::Font.new(28)
+    @typed_word_font = Gosu::Font.new(28)
     @leaf_counter_message = "Leaves eaten: #{@leaves_collected}"
+    @dictionary_index = rand(DICTIONARY.length)
+    @string_to_be_typed = "Type this word: " + DICTIONARY[@dictionary_index]
+    @num_letters_correctly_typed = 0
   end
 
   def initialize_cocoon_phase
