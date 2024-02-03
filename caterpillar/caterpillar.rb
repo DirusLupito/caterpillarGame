@@ -2,6 +2,7 @@ require 'gosu'
 require_relative 'player'
 require_relative 'enemy'
 require_relative 'leaf'
+require_relative 'flower'
 require_relative 'credit'
 require_relative 'butterfly'
 
@@ -171,10 +172,40 @@ class Caterpillar < Gosu::Window
     @butterfly.flap if button_down?(Gosu::KbUp)
     @butterfly.move
 
-    initialize_end(:off_top) if @butterfly.y < -@butterfly.radius
+    @enemies.each do |enemy|
+      enemy.move
+    end
+    @leaves.each do |leaf|
+      leaf.move
+    end
+    if rand < ENEMY_FREQUENCY
+      @enemies.push(Enemy.new(self, File.expand_path('./images/bird_side.png'), RIGHT_TO_LEFT_ENEMY_TYPE_FLAG))
+    end
+
+    @enemies.dup.each do |enemy|
+    end
+
+    @enemies.dup.each do |enemy|
+      if enemy.y > HEIGHT + enemy.radius
+        @enemies.delete(enemy)
+      end
+    end
+
+    @enemies.each do |enemy|
+      distance = Gosu.distance(enemy.x, enemy.y, @butterfly.x, @butterfly.y)
+      initialize_end(:hit_by_enemy) if distance < @butterfly.radius + enemy.radius
+    end
+    distance = Gosu.distance(@flower.x, @flower.y, @butterfly.x, @butterfly.y)
+    initialize_butterfly_end if distance < @butterfly.radius + @flower.radius
+
+    initialize_end(:off_top) if @butterfly.y < -@butterfly.radius || @butterfly.y > HEIGHT + @butterfly.radius
   end
 
   def initialize_butterfly
+    @enemies.dup.each do |enemy|
+      @enemies.delete(enemy)
+    end
+    @flower = Flower.new(self)
     @scene = :butterfly
     @butterfly = Butterfly.new(self)
   end
@@ -182,6 +213,10 @@ class Caterpillar < Gosu::Window
   def draw_butterfly
     @background_image_game.draw(0,0,0)
     @butterfly.draw
+    @flower.draw
+    @enemies.each do |enemy|
+      enemy.draw
+    end
   end
 
   def button_down_butterfly(id)
@@ -244,6 +279,11 @@ class Caterpillar < Gosu::Window
   def initialize_cocoon_phase
     @background_image = Gosu::Image.new(File.expand_path('./images/cocoon_screen.png'))
     @scene = :cocoon
+  end
+
+  def initialize_butterfly_end
+    @background_image = Gosu::Image.new(File.expand_path('./images/butterfly_end_screen.png'))
+    @scene = :start
   end
 
   def initialize_end(fate)

@@ -2,7 +2,6 @@ require 'gosu'
 
 class Butterfly
   ROTATION_SPEED = 4
-  ACCELERATION = 1
   FRICTION = 0.9
   attr_reader :x, :y, :angle, :radius
 
@@ -24,12 +23,11 @@ def initialize(window)
 
   def flap
     @velocity_y += -0.9
-    #@velocity_x += Gosu::offset_y(180, ACCELERATION)
   end
 
   def move
     @x += @velocity_x + 0.3
-    @y += @velocity_y + 0.9
+    @y += @velocity_y + 2.0
     @velocity_x *= FRICTION
     @velocity_y *= FRICTION
     if @x + @radius > @window.width
@@ -39,11 +37,6 @@ def initialize(window)
     if @x <= @radius
       @velocity_x = 0
       @x = @radius
-    end
-
-    if @y + @radius > @window.height
-      @velocity_y = 0
-      @y = @window.height - @radius
     end
   end
 end
