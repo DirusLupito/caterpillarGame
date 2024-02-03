@@ -2,17 +2,27 @@ require 'gosu'
 
 class Enemy
   SPEED = 4
-  attr_reader :x, :y, :radius
+  attr_reader :x, :y, :radius, :this_enemy_type
 
-  def initialize(window, image_path)
+  def initialize(window, image_path, enemy_type)
     @radius = 20
-    @x = rand(window.width - 2 * @radius) + @radius
-    @y = 0
+    @this_enemy_type = enemy_type
+    if @this_enemy_type == 0
+      @x = rand(window.width - 2 * @radius) + @radius
+      @y = 0
+    else
+      @x = window.width
+      @y = rand(window.height - 2 * @radius) + @radius
+    end
     @image = Gosu::Image.new(image_path)
   end
 
   def move
-    @y += SPEED
+    if @this_enemy_type == 0
+      @y += SPEED
+    else
+      @x -= SPEED
+    end
   end
 
   def draw

@@ -13,6 +13,8 @@ class Caterpillar < Gosu::Window
   NUM_LEAVES_FOR_COCOON = 1
   DICTIONARY = ["Arclite", "Beta", "Car", "Dangerous", "Egg", "Frog", "Gorilla", "Horse", "Igloo", "Jelly", "Kangaroo", "Lemon", "Mango", "Nest", "Octopus", "Penguin", "Quail", "Rabbit", "Snake", "Tiger", "Umbrella", "Vulture", "Walrus", "Xylophone", "Yak", "Zebra"]
   ASCII_OFFSET_TO_GOSU_KEYPRESS = 93
+  TOP_TO_BOTTOM_ENEMY_TYPE_FLAG = 0
+  RIGHT_TO_LEFT_ENEMY_TYPE_FLAG = 1
 
 
   def initialize
@@ -51,8 +53,7 @@ class Caterpillar < Gosu::Window
       leaf.move
     end
     if rand < ENEMY_FREQUENCY
-      @enemies.push(Enemy.new(self, File.expand_path('./images/enemy.png')))
-      @enemies_appeared += 1
+      @enemies.push(Enemy.new(self, File.expand_path('./images/enemy.png'), TOP_TO_BOTTOM_ENEMY_TYPE_FLAG))
     end
     if rand < LEAF_FREQUENCY
       @leaves.push(Leaf.new(self))
@@ -169,6 +170,7 @@ class Caterpillar < Gosu::Window
   def update_butterfly
     @butterfly.flap if button_down?(Gosu::KbUp)
     @butterfly.move
+
     initialize_end(:off_top) if @butterfly.y < -@butterfly.radius
   end
 
@@ -231,8 +233,6 @@ class Caterpillar < Gosu::Window
     @leaves = []
     @leaves_collected = 0
     @bullets = []
-    @enemies_appeared = 0
-    @enemies_destroyed = 0
     @leaf_counter_font = Gosu::Font.new(28)
     @typed_word_font = Gosu::Font.new(28)
     @leaf_counter_message = "Leaves eaten: #{@leaves_collected}"
