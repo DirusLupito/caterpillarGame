@@ -11,8 +11,8 @@ class Caterpillar < Gosu::Window
   HEIGHT = 600
   ENEMY_FREQUENCY = 0.04
   LEAF_FREQUENCY = 0.02
-  NUM_LEAVES_FOR_COCOON = 1
-  DICTIONARY = ["The cycle of life", "Butterflies are known to", "It takes n week for a caterpillar to become a butterfly", "In"]
+  NUM_LEAVES_FOR_COCOON = 5
+  DICTIONARY = ["The cycle of life", "Butterflies are known to", "It takes n week for a caterpillar to become a butterfly"]
   ASCII_OFFSET_TO_GOSU_KEYPRESS = 93
   TOP_TO_BOTTOM_ENEMY_TYPE_FLAG = 0
   RIGHT_TO_LEFT_ENEMY_TYPE_FLAG = 1
@@ -90,16 +90,6 @@ class Caterpillar < Gosu::Window
       end
     end
 
-    @required_character = DICTIONARY[@dictionary_index].downcase[@num_letters_correctly_typed]
-    if button_down?(@required_character.ord - ASCII_OFFSET_TO_GOSU_KEYPRESS)
-      @num_letters_correctly_typed += 1
-      if @num_letters_correctly_typed == DICTIONARY[@dictionary_index].length
-        @num_letters_correctly_typed = 0
-        @dictionary_index = rand(DICTIONARY.length)
-      end
-      @string_to_be_typed = "Type this word: " + DICTIONARY[@dictionary_index].slice(@num_letters_correctly_typed..-1)
-    end
-
     initialize_end(:off_top) if @player.y < -@player.radius
   end
 
@@ -146,7 +136,7 @@ class Caterpillar < Gosu::Window
     initialize_end(:too_slow)
     end
     @required_character = DICTIONARY[@dictionary_index].downcase[@num_letters_correctly_typed]
-    if button_down?(@required_character.ord - ASCII_OFFSET_TO_GOSU_KEYPRESS)
+    if button_down?(@required_character.ord - ASCII_OFFSET_TO_GOSU_KEYPRESS) || (button_down?(Gosu::KbSpace) && @required_character == " ")
       @num_letters_correctly_typed += 1
       if @num_letters_correctly_typed == DICTIONARY[@dictionary_index].length
       initialize_butterfly
@@ -179,7 +169,6 @@ class Caterpillar < Gosu::Window
     end
     @leaf_counter_message = "Leaves eaten: #{@leaves_collected}"
     @leaf_counter_font.draw(@leaf_counter_message, 10, 10, 1, 1, 1, Gosu::Color::FUCHSIA)
-    @typed_word_font.draw(@string_to_be_typed, 10, 40, 1, 1, 1, Gosu::Color::FUCHSIA)
   end
 
   def update_butterfly
@@ -285,7 +274,7 @@ class Caterpillar < Gosu::Window
     @typed_word_font = Gosu::Font.new(28)
     @leaf_counter_message = "Leaves eaten: #{@leaves_collected}"
     @dictionary_index = rand(DICTIONARY.length)
-    @string_to_be_typed = "Type this word: " + DICTIONARY[@dictionary_index]
+    @string_to_be_typed = "Type this word before time runs out: " + DICTIONARY[@dictionary_index]
     @num_letters_correctly_typed = 0
   end
 
